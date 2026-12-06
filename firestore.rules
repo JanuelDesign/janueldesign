@@ -1,0 +1,41 @@
+rules_version = '2';
+// Pegar en Firebase Console → Firestore Database → Reglas → Publicar
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = usuario cuyo UID tiene un documento en /admins/{uid}
+    // (se crea a mano una sola vez desde la consola; ver README)
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Contenido público de la web: todos leen, solo admin edita
+    match /config/{doc}      { allow read: if true; allow write: if isAdmin(); }
+    match /portafolio/{doc}  { allow read: if true; allow write: if isAdmin(); }
+
+    // Solicitudes del cotizador: cualquiera puede CREAR una (validada), solo admin lee/edita
+    match /solicitudes/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+            'nombre','empresa','email','whatsapp','pais','mensaje','region','items','subtotal',
+            'descuentoPct','descuento','total','mensual','anticipo','aceptoTerminos','terminos',
+            'estado','origen','creado'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() < 120
+        && request.resource.data.email is string && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.mensaje.size() <= 2000
+        && request.resource.data.items is list && request.resource.data.items.size() <= 20
+        && request.resource.data.total is number
+        && request.resource.data.aceptoTerminos == true
+        && request.resource.data.estado == 'nueva'
+        && request.resource.data.creado == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Todo lo interno: solo admin
+    match /admins/{uid}      { allow read: if request.auth != null && request.auth.uid == uid; }
+    match /clientes/{id}     { allow read, write: if isAdmin(); }
+    match /proyectos/{id}    { allow read, write: if isAdmin(); }
+    match /facturas/{id}     { allow read, write: if isAdmin(); }
+    match /prospectos/{id}   { allow read, write: if isAdmin(); }
+    match /contenido/{id}    { allow read, write: if isAdmin(); }
+  }
+}

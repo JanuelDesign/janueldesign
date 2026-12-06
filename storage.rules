@@ -1,0 +1,15 @@
+rules_version = '2';
+// Pegar en Firebase Console → Storage → Reglas → Publicar
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    // Imágenes del portafolio: públicas para leer, solo admin sube (máx 8 MB, solo imágenes)
+    match /portafolio/{file=**} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.size < 8 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+  }
+}
