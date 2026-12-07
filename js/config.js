@@ -109,7 +109,6 @@ export const DEFAULT_TERMINOS = {
   clausulas: [
     { t: "Propuesta y precio", d: "Te enviamos la propuesta con el precio en menos de 48 h y lo confirmamos en una llamada corta. Si el alcance cambia después, lo cotizamos aparte y tú decides." },
     { t: "Pago 50 / 50", d: "Se paga 50% para arrancar y 50% al entregar, antes de publicar o enviar los archivos finales." },
-    { t: "Cambios incluidos", d: "Cada entregable incluye 2 rondas de cambios. Cambios extra o nuevas ideas se cotizan por separado." },
     { t: "Tiempos", d: "Las fechas se cuentan desde que recibimos el anticipo y tu información (textos, fotos, accesos). Si algo se retrasa de tu lado, la fecha se mueve igual." },
     { t: "Todo a tu nombre", d: "Dominio, correo maestro, GitHub, Firebase, Resend y cuentas de Ads se crean a nombre de tu empresa. Tú eres el dueño." },
     { t: "Costos de terceros", d: "Dominio, hosting, API de WhatsApp e inversión en anuncios no están incluidos. Los pagas directo al proveedor." },

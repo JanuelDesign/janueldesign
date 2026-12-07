@@ -261,17 +261,17 @@ function plantilla(id) {
     <p class="step-sub">Te llega una confirmación al correo y te escribimos en menos de 48 h.</p>
     <form class="form" id="form" novalidate>
       <div class="row2">
-        <div class="field"><label for="f-nombre">Nombre *</label><input id="f-nombre" name="nombre" autocomplete="name" required></div>
-        <div class="field"><label for="f-empresa">Empresa</label><input id="f-empresa" name="empresa" autocomplete="organization"></div>
+        <div class="field"><label for="f-nombre">Nombre *</label><div class="ctrl">${ico("user")}<input id="f-nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required></div></div>
+        <div class="field"><label for="f-empresa">Empresa</label><div class="ctrl">${ico("building")}<input id="f-empresa" name="empresa" autocomplete="organization" placeholder="Nombre del negocio"></div></div>
       </div>
       <div class="row2">
-        <div class="field"><label for="f-email">Correo *</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
-        <div class="field"><label for="f-wa">WhatsApp *</label><input id="f-wa" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 305 000 0000" required></div>
+        <div class="field"><label for="f-email">Correo *</label><div class="ctrl">${ico("mail")}<input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required></div></div>
+        <div class="field"><label for="f-wa">WhatsApp *</label><div class="ctrl">${ico("wa")}<input id="f-wa" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 305 000 0000" required></div></div>
       </div>
-      <div class="field"><label for="f-pais">País y ciudad</label><input id="f-pais" name="pais" placeholder="Miami, FL"></div>
-      <div class="field"><label for="f-msg">Cuéntanos de tu negocio (opcional)</label><textarea id="f-msg" name="mensaje" placeholder="¿Qué vendes? ¿Tienes web o marca? ¿Para cuándo lo necesitas?"></textarea></div>
+      <div class="field"><label for="f-pais">País y ciudad</label><div class="ctrl">${ico("pin")}<input id="f-pais" name="pais" placeholder="Miami, FL"></div></div>
+      <div class="field"><label for="f-msg">Cuéntanos de tu negocio (opcional)</label><div class="ctrl area">${ico("chat")}<textarea id="f-msg" name="mensaje" placeholder="¿Qué vendes? ¿Tienes web o marca? ¿Para cuándo lo necesitas?"></textarea></div></div>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="accept" id="acceptBox"><input type="checkbox" id="f-terms"><span>Acepto el <a href="#" data-open-terms>acuerdo de trabajo</a>: pago 50% al iniciar y 50% al entregar, 2 rondas de cambios.</span></label>
+      <label class="accept" id="acceptBox"><input type="checkbox" id="f-terms"><span>Acepto el <a href="#" data-open-terms>acuerdo de trabajo</a>: pago 50% al iniciar y 50% al entregar.</span></label>
       <p class="muted" id="formMsg" role="alert"></p>
     </form>`;
 
@@ -281,7 +281,7 @@ function plantilla(id) {
       <div class="done">
         <div class="done-ico">✓</div>
         <h2 class="step-title">¡Listo, ${esc((e.nombre || "").split(" ")[0])}!</h2>
-        <p class="step-sub">${e.guardado ? `Recibimos tu solicitud. Revisa tu correo (${esc(e.email)}): te enviamos el resumen. Te escribimos en menos de 48 h.` : "No pudimos guardar la solicitud en línea. Envíanosla por WhatsApp y la atendemos igual."}</p>
+        <p class="step-sub">${e.guardado ? (e.correoCliente ? `Recibimos tu solicitud. Revisa tu correo (${esc(e.email)}): te enviamos el resumen. Te escribimos en menos de 48 h.` : "Recibimos tu solicitud. Te escribimos en menos de 48 h con tu propuesta.") : "No pudimos guardar la solicitud en línea. Envíanosla por WhatsApp y la atendemos igual."}</p>
         <div class="done-actions">
           <a class="btn-lime wa-btn" href="${waLink()}" target="_blank" rel="noopener">Enviar también por WhatsApp</a>
           <a class="btn-ghost" href="#portafolio">Mientras tanto, ver portafolio</a>
@@ -291,6 +291,16 @@ function plantilla(id) {
   }
   return "";
 }
+
+const ICONOS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  building: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  wa: '<path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'
+};
+const ico = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n]}</svg>`;
 
 function waLink() {
   const e = W.enviado || {}, c = calcular();
@@ -394,12 +404,14 @@ async function enviar() {
   } catch (err) { console.warn("Firestore:", err); }
 
   // Correo de confirmación (cliente) + aviso (Januel). Requiere /api/send-email en Vercel.
+  let correo = null;
   try {
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
-    await fetch("/api/send-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...solicitud }), signal: ctl.signal });
+    const r = await fetch("/api/send-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...solicitud }), signal: ctl.signal });
+    correo = r.ok ? await r.json() : null;
   } catch (err) { console.warn("Correo:", err); }
 
-  W.enviado = { ...solicitud, id, guardado: !!id };
+  W.enviado = { ...solicitud, id, guardado: !!id || !!correo?.ok, correoCliente: !!correo?.cliente };
   enviando = false;
   ir(1);
 }

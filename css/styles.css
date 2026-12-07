@@ -276,6 +276,12 @@ body.in-wiz .top { display: none; }
 .field textarea { min-height: 100px; resize: vertical; }
 .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--lime); }
 .field.err input { border-color: #ff5a5a; }
+.ctrl { position: relative; }
+.ctrl .ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: none; stroke: var(--gray); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: stroke .25s; }
+.ctrl.area .ico { top: 17px; transform: none; }
+.ctrl input, .ctrl textarea { padding-left: 48px; }
+.ctrl:focus-within .ico { stroke: var(--lime); }
+.field.err .ico { stroke: #ff5a5a; }
 .row2 { display: grid; gap: 12px; }
 .accept { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); cursor: pointer; }
 .accept input { width: 22px; height: 22px; accent-color: var(--lime); flex: none; margin-top: 2px; }

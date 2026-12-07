@@ -64,24 +64,28 @@ export default async function handler(req, res) {
   const ref = s.id ? String(s.id).slice(0, 6).toUpperCase() : "";
   const nombre = esc(String(s.nombre).split(" ")[0]);
 
+  let cliente = false, aviso = false;
   try {
     await mandar(key, {
-      from, to: [s.email], reply_to: admin,
-      subject: `Recibimos tu solicitud${ref ? " · " + ref : ""} ✓`,
-      html: plantilla({ titulo: `¡Gracias, ${nombre}!`, intro: "Recibimos tu solicitud. Te escribimos en menos de 48 h con la propuesta y la fecha de inicio. Esto es lo que elegiste:", s, wa: `https://wa.me/${wa}`, sinPrecios: s.mostroPrecios !== true })
-    });
-    await mandar(key, {
       from, to: [admin], reply_to: s.email,
-      subject: `🟢 Nueva solicitud: ${s.nombre}${s.empresa ? " · " + s.empresa : ""} · ${money(s.total)}`,
+      subject: `🟢 Nueva solicitud: ${s.nombre}${s.empresa ? " · " + s.empresa : ""} · ${money(s.total)} est.`,
       html: plantilla({
         titulo: `${esc(s.nombre)}${s.empresa ? " · " + esc(s.empresa) : ""}`,
         intro: `${esc(s.email)} · WhatsApp ${esc(s.whatsapp)} · ${esc(s.pais || "")} · ${{ latam: "LatAm", caribe: "Caribe" }[s.region] || "USA"}<br><br>${esc(s.mensaje || "")}`,
         s, wa: `https://wa.me/${String(s.whatsapp || "").replace(/\D/g, "")}`
       })
     });
-    return res.status(200).json({ ok: true });
-  } catch (e) {
-    console.error(e);
-    return res.status(502).json({ error: "No se pudo enviar el correo" });
-  }
+    aviso = true;
+  } catch (e) { console.error("Aviso a Januel:", e); }
+  // Con la cuenta de Resend sin dominio verificado, este envío al cliente falla (solo deja enviar a tu propio correo).
+  try {
+    await mandar(key, {
+      from, to: [s.email], reply_to: admin,
+      subject: `Recibimos tu solicitud${ref ? " · " + ref : ""} ✓`,
+      html: plantilla({ titulo: `¡Gracias, ${nombre}!`, intro: "Recibimos tu solicitud. Te escribimos en menos de 48 h con la propuesta y la fecha de inicio. Esto es lo que elegiste:", s, wa: `https://wa.me/${wa}`, sinPrecios: s.mostroPrecios !== true })
+    });
+    cliente = true;
+  } catch (e) { console.error("Confirmación al cliente:", e); }
+  if (!aviso && !cliente) return res.status(502).json({ ok: false, error: "No se pudo enviar el correo" });
+  return res.status(200).json({ ok: true, aviso, cliente });
 }
