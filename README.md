@@ -3,7 +3,7 @@
 Web pública con cotizador por pasos + panel admin. HTML, CSS y JavaScript sin build, con Firebase (Firestore, Auth, Storage) y correos con Resend.
 
 ```
-index.html        Web: Inicio · Portafolio · Nosotros · Cotizar (menú inferior)
+index.html        Web: Inicio · Portafolio · Nosotros · Cotizar (menú inferior) · Outfit + Albert Sans
 admin.html        Panel: Dashboard · Solicitudes · Proyectos · Clientes · Facturas · Agentes · Web
 js/config.js      Firebase + valores por defecto (textos, precios, términos, portafolio)
 js/app.js         Lógica de la web y del cotizador

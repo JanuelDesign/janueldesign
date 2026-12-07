@@ -17,7 +17,7 @@ service cloud.firestore {
     match /solicitudes/{id} {
       allow create: if request.resource.data.keys().hasOnly([
             'nombre','empresa','email','whatsapp','pais','mensaje','region','items','subtotal',
-            'descuentoPct','descuento','total','mensual','anticipo','aceptoTerminos','terminos',
+            'descuentoPct','descuento','total','mensual','anticipo','mostroPrecios','aceptoTerminos','terminos',
             'estado','origen','creado'])
         && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() < 120
         && request.resource.data.email is string && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')

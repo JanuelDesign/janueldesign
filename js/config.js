@@ -15,9 +15,9 @@ export const firebaseConfig = {
 };
 
 export const DEFAULT_SITE = {
-  heroKicker: "Growth Design · Miami & Latinoamérica",
+  heroKicker: "Growth Design · Miami · Caribe · Latinoamérica",
   heroTitulo: "Construimos lo que tu negocio necesita para crecer.",
-  heroSub: "Webs, apps con panel admin, marcas, material POP y campañas que traen clientes. Elige lo que necesitas, mira el precio al momento y arrancamos.",
+  heroSub: "Webs, apps con panel admin, marcas, material POP y campañas que traen clientes. Elige lo que necesitas y te enviamos tu propuesta en menos de 48 h.",
   ctaTexto: "Cotiza lo que necesitas",
   email: "janueldesign@gmail.com",
   whatsapp: "584122178393",
@@ -33,11 +33,12 @@ export const DEFAULT_SITE = {
   aboutStats: [
     { n: "5+", t: "apps web con panel admin en producción" },
     { n: "13", t: "marcas que confiaron en nosotros" },
-    { n: "2", t: "mercados: Miami y Latinoamérica" }
+    { n: "3", t: "mercados: Miami, el Caribe y Latinoamérica" }
   ]
 };
 
 // Precios en USD. "usa" = Miami / Estados Unidos, "latam" = Latinoamérica.
+// "caribe" es opcional por servicio: si no está, el Caribe usa el precio de "latam".
 // mensual:true → se muestra aparte como pago mensual (no entra al descuento).
 export const DEFAULT_PRECIOS = {
   pasos: [
@@ -97,14 +98,16 @@ export const DEFAULT_PRECIOS = {
     { areas: 3, pct: 10 },
     { areas: 4, pct: 15 }
   ],
-  anticipoPct: 50
+  anticipoPct: 50,
+  // false = la web no muestra montos (solo el descuento %). Se cambia desde Admin → Web → Precios.
+  mostrarPrecios: false
 };
 
 export const DEFAULT_TERMINOS = {
   titulo: "Acuerdo de trabajo",
   intro: "Simple y claro, para cuidarnos a los dos. Al aceptar, quedan claras las reglas del juego antes de empezar.",
   clausulas: [
-    { t: "Precio estimado", d: "El total que ves es un estimado. Lo confirmamos en una llamada corta en menos de 48 h. Si el alcance cambia después, lo cotizamos aparte y tú decides." },
+    { t: "Propuesta y precio", d: "Te enviamos la propuesta con el precio en menos de 48 h y lo confirmamos en una llamada corta. Si el alcance cambia después, lo cotizamos aparte y tú decides." },
     { t: "Pago 50 / 50", d: "Se paga 50% para arrancar y 50% al entregar, antes de publicar o enviar los archivos finales." },
     { t: "Cambios incluidos", d: "Cada entregable incluye 2 rondas de cambios. Cambios extra o nuevas ideas se cotizan por separado." },
     { t: "Tiempos", d: "Las fechas se cuentan desde que recibimos el anticipo y tu información (textos, fotos, accesos). Si algo se retrasa de tu lado, la fecha se mueve igual." },

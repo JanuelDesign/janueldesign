@@ -121,7 +121,8 @@ function wizIniciar() {
   render();
 }
 
-function precioDe(o) { return +(o[W.region || "usa"] ?? o.usa ?? 0); }
+const VP = () => PRECIOS.mostrarPrecios === true; // ¿mostrar montos en la web?
+function precioDe(o) { const r = W.region || "usa"; return +(o[r] ?? (r === "caribe" ? o.latam : o.usa) ?? 0); }
 
 function calcular() {
   let unico = 0, mensual = 0, areas = 0; const items = [];
@@ -146,10 +147,10 @@ function calcular() {
 let ultimoTotal = 0;
 function pintarTotal() {
   const c = calcular(), b = $("#wizTotal");
-  b.textContent = money(c.total);
-  if (c.total !== ultimoTotal) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); ultimoTotal = c.total; }
-  $("#wizTotalLabel").textContent = c.pct ? `Tu estimado · -${c.pct}% combo` : "Tu estimado";
-  $("#wizMensual").textContent = c.mensual ? `+ ${money(c.mensual)}/mes` : "";
+  b.textContent = VP() ? money(c.total) : (c.items.length ? `${c.items.length} servicio${c.items.length > 1 ? "s" : ""}` : "Nada aún");
+  if (c.total !== ultimoTotal || !VP()) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); ultimoTotal = c.total; }
+  $("#wizTotalLabel").textContent = VP() ? (c.pct ? `Tu estimado · -${c.pct}% combo` : "Tu estimado") : "Tu proyecto";
+  $("#wizMensual").textContent = VP() ? (c.mensual ? `+ ${money(c.mensual)}/mes` : "") : (c.pct ? `${c.pct}% de descuento desbloqueado` : "");
   const u = $("#unlock");
   if (u) u.textContent = c.sig ? `🔓 Suma ${c.sig.areas - c.areas === 1 ? "1 área más" : (c.sig.areas - c.areas) + " áreas más"} y desbloquea ${c.sig.pct}% de descuento.` : `🎉 Desbloqueaste el ${c.pct}% de descuento máximo.`;
   return c;
@@ -192,7 +193,7 @@ function plantilla(id) {
     <div class="intro">
       <p class="kicker">Cotizador</p>
       <h2 class="step-title">Arma tu proyecto en 2 minutos.</h2>
-      <p class="step-sub">Elige lo que necesitas y mira el precio en vivo. Lo que no te interese, lo saltas. Al final te llega todo a tu correo.</p>
+      <p class="step-sub">Elige lo que necesitas. Lo que no te interese, lo saltas. Mientras más combines, más descuento ganas. Al final te llega todo a tu correo.</p>
       <ul class="intro-list">
         <li><b>1</b>Web, app o catálogo</li><li><b>2</b>Agente de WhatsApp</li><li><b>3</b>Marca y material POP</li><li><b>4</b>Clientes con Meta Ads</li>
       </ul>
@@ -202,9 +203,9 @@ function plantilla(id) {
   if (id === "region") return `
     <p class="kicker">Antes de empezar</p>
     <h2 class="step-title">¿Dónde está tu negocio?</h2>
-    <p class="step-sub">Así te mostramos el precio correcto para tu mercado.</p>
+    <p class="step-sub">Así preparamos la propuesta para tu mercado.</p>
     <div class="region">
-      ${[["usa", "🇺🇸", "Miami · Estados Unidos", "Precios en USD para el mercado de EE. UU."], ["latam", "🌎", "Latinoamérica", "Precios en USD ajustados a la región."]].map(([k, f, n, d]) => `
+      ${[["usa", "🇺🇸", "Miami · Estados Unidos", "Miami, South Florida y resto de EE. UU."], ["caribe", "🏝️", "El Caribe", "Puerto Rico, República Dominicana, Aruba, Curazao y más."], ["latam", "🌎", "Latinoamérica", "Venezuela, Colombia, Panamá, México y más."]].map(([k, f, n, d]) => `
       <button class="opt ${W.region === k ? "on" : ""}" data-region="${k}"><span class="flag">${f}</span><h4>${n}</h4><p>${d}</p><span class="check">✓</span></button>`).join("")}
     </div>`;
 
@@ -220,7 +221,7 @@ function plantilla(id) {
         <button class="opt ${sel.includes(o.id) ? "on" : ""}" data-opt="${esc(o.id)}" data-paso="${esc(id)}">
           ${o.destacado ? `<span class="badge">Más completo</span>` : ""}
           <h4>${esc(o.nombre)}</h4>
-          <span class="price">${o.desde ? "<small>desde </small>" : ""}${money(precioDe(o))}${o.mensual ? "<small>/mes</small>" : ""}</span>
+          ${VP() ? `<span class="price">${o.desde ? "<small>desde </small>" : ""}${money(precioDe(o))}${o.mensual ? "<small>/mes</small>" : ""}</span>` : o.mensual ? `<span class="price"><small>mensual</small></span>` : ""}
           <p>${esc(o.desc)}</p>
           <ul>${(o.incluye || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           <span class="check">✓</span>
@@ -235,20 +236,23 @@ function plantilla(id) {
       <p class="kicker">Resumen</p><h2 class="step-title">Aún no elegiste nada.</h2>
       <div class="empty-sum">Vuelve atrás y marca al menos un servicio para ver tu estimado.</div>`;
     return `
-      <p class="kicker">Resumen · ${W.region === "latam" ? "Latinoamérica" : "Miami / EE. UU."}</p>
+      <p class="kicker">Resumen · ${{ latam: "Latinoamérica", caribe: "El Caribe" }[W.region] || "Miami / EE. UU."}</p>
       <h2 class="step-title">Esto es lo que vamos a construir.</h2>
       <div class="sum">
-        ${c.items.map((it) => `<div class="sum-row"><span>${esc(it.nombre)}<small>${esc(it.pasoTitulo)}</small></span><span>${it.desde ? "desde " : ""}${money(it.precio)}${it.mensual ? "/mes" : ""}</span></div>`).join("")}
-        ${c.pct ? `<div class="sum-row disc"><span>Descuento combo (${c.areas} áreas)</span><span>-${money(c.descuento)}</span></div>` : ""}
-        <div class="sum-row tot"><span>Total estimado</span><b>${money(c.total)}</b></div>
+        ${c.items.map((it) => `<div class="sum-row"><span>${esc(it.nombre)}<small>${esc(it.pasoTitulo)}</small></span>${VP() ? `<span>${it.desde ? "desde " : ""}${money(it.precio)}${it.mensual ? "/mes" : ""}</span>` : `<span class="ok">✓</span>`}</div>`).join("")}
+        ${c.pct ? `<div class="sum-row disc"><span>Descuento combo (${c.areas} áreas)</span><span>${VP() ? "-" + money(c.descuento) : "-" + c.pct + "%"}</span></div>` : ""}
+        ${VP() ? `<div class="sum-row tot"><span>Total estimado</span><b>${money(c.total)}</b></div>` : ""}
       </div>
-      <div class="split">
+      ${VP() ? `<div class="split">
         <div><small>Para arrancar (${PRECIOS.anticipoPct}%)</small><b>${money(c.anticipo)}</b></div>
         <div><small>Al entregar</small><b>${money(c.total - c.anticipo)}</b></div>
-      </div>
-      ${c.mensual ? `<p class="muted">+ ${money(c.mensual)}/mes de gestión. La inversión en anuncios se paga directo a Meta.</p>` : ""}
+      </div>` : `<div class="split">
+        <div><small>Propuesta con precio</small><b>en 48 h</b></div>
+        <div><small>Forma de pago</small><b>${PRECIOS.anticipoPct}% / ${100 - PRECIOS.anticipoPct}%</b></div>
+      </div>`}
+      ${c.mensual && VP() ? `<p class="muted">+ ${money(c.mensual)}/mes de gestión. La inversión en anuncios se paga directo a Meta.</p>` : ""}
       ${!c.pct && c.sig ? `<p class="unlock">💡 Si sumas ${c.sig.areas - c.areas} área más, te ahorras ${c.sig.pct}%.</p>` : ""}
-      <p class="muted">Precio estimado. Lo confirmamos contigo en una llamada en menos de 48 h.</p>`;
+      <p class="muted">${VP() ? "Precio estimado. Lo confirmamos contigo en una llamada en menos de 48 h." : "Te enviamos la propuesta con precios a tu correo y la revisamos juntos en una llamada corta."}</p>`;
   }
 
   if (id === "datos") return `
@@ -267,7 +271,7 @@ function plantilla(id) {
       <div class="field"><label for="f-pais">País y ciudad</label><input id="f-pais" name="pais" placeholder="Miami, FL"></div>
       <div class="field"><label for="f-msg">Cuéntanos de tu negocio (opcional)</label><textarea id="f-msg" name="mensaje" placeholder="¿Qué vendes? ¿Tienes web o marca? ¿Para cuándo lo necesitas?"></textarea></div>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="accept" id="acceptBox"><input type="checkbox" id="f-terms"><span>Acepto el <a href="#" data-open-terms>acuerdo de trabajo</a>: precio estimado, pago 50% al iniciar y 50% al entregar, 2 rondas de cambios.</span></label>
+      <label class="accept" id="acceptBox"><input type="checkbox" id="f-terms"><span>Acepto el <a href="#" data-open-terms>acuerdo de trabajo</a>: pago 50% al iniciar y 50% al entregar, 2 rondas de cambios.</span></label>
       <p class="muted" id="formMsg" role="alert"></p>
     </form>`;
 
@@ -293,9 +297,9 @@ function waLink() {
   const lineas = [
     `Hola Januel 👋 Soy ${e.nombre || ""}${e.empresa ? " de " + e.empresa : ""}.`,
     `Acabo de cotizar en la web${e.id ? " (ref. " + e.id.slice(0, 6).toUpperCase() + ")" : ""}:`,
-    ...c.items.map((it) => `• ${it.nombre}: ${money(it.precio)}${it.mensual ? "/mes" : ""}`),
+    ...c.items.map((it) => `• ${it.nombre}` + (VP() ? `: ${money(it.precio)}${it.mensual ? "/mes" : ""}` : "")),
     c.pct ? `Descuento combo: -${c.pct}%` : "",
-    `Total estimado: ${money(c.total)}${c.mensual ? " + " + money(c.mensual) + "/mes" : ""}`,
+    VP() ? `Total estimado: ${money(c.total)}${c.mensual ? " + " + money(c.mensual) + "/mes" : ""}` : "",
     "¿Cuándo podemos hablar?"
   ].filter(Boolean);
   return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(lineas.join("\n"))}`;
@@ -379,7 +383,7 @@ async function enviar() {
     whatsapp: d.whatsapp.trim(), pais: (d.pais || "").trim(), mensaje: (d.mensaje || "").trim().slice(0, 2000),
     region: W.region || "usa", items: c.items, subtotal: c.unico, descuentoPct: c.pct, descuento: c.descuento,
     total: c.total, mensual: c.mensual, anticipo: c.anticipo,
-    aceptoTerminos: true, terminos: TERMS.clausulas.map((x) => x.t + ": " + x.d), estado: "nueva", origen: location.href
+    mostroPrecios: VP(), aceptoTerminos: true, terminos: TERMS.clausulas.map((x) => x.t + ": " + x.d), estado: "nueva", origen: location.href
   };
 
   let id = null;

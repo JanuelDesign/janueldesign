@@ -170,7 +170,7 @@ function dashboard() {
 /* ═══════════ SOLICITUDES ═══════════ */
 function solItem(s) {
   return `<div class="item">
-    <div class="item-top"><div><h3>${esc(s.nombre)}${s.empresa ? " · " + esc(s.empresa) : ""}</h3><div class="meta">${fecha(s.creado)} · ${s.region === "latam" ? "LatAm" : "USA"} · ${esc(s.pais || "")}</div></div>
+    <div class="item-top"><div><h3>${esc(s.nombre)}${s.empresa ? " · " + esc(s.empresa) : ""}</h3><div class="meta">${fecha(s.creado)} · ${{ latam: "LatAm", caribe: "Caribe" }[s.region] || "USA"} · ${esc(s.pais || "")}</div></div>
     <span class="price">${money(s.total)}${s.mensual ? `<small class="muted"> +${money(s.mensual)}/m</small>` : ""}</span></div>
     <div class="chips-mini">${(s.items || []).map((i) => `<span class="pill">${esc(i.nombre)}</span>`).join("")}${s.descuentoPct ? `<span class="pill nueva">-${s.descuentoPct}%</span>` : ""}</div>
     ${s.mensaje ? `<div class="meta">"${esc(s.mensaje)}"</div>` : ""}
@@ -240,7 +240,7 @@ function bloquesDe(plantilla) {
 const DEF_CLI = [
   [["nombre", "Contacto"], ["empresa", "Empresa"]],
   [["email", "Correo", "email"], ["whatsapp", "WhatsApp", "tel"]],
-  [["pais", "País / ciudad"], ["region", "Mercado", "select", [["usa", "Miami / USA"], ["latam", "Latinoamérica"]]]],
+  [["pais", "País / ciudad"], ["region", "Mercado", "select", [["usa", "Miami / USA"], ["caribe", "El Caribe"], ["latam", "Latinoamérica"]]]],
   [["sector", "Sector"], ["web", "Web / dominio"]],
   ["correoMaestro", "Correo maestro del proyecto (para GitHub, Firebase, dominio, Resend)", "email"],
   ["cuentas", "Cuentas creadas (solo nombres, NUNCA contraseñas)", "textarea"],
@@ -318,8 +318,8 @@ function formFactura(v, guardar) {
 function imprimirFactura(x) {
   const w = open("", "_blank"); if (!w) return toast("Permite ventanas emergentes para generar el PDF");
   const s = CFG.site;
-  w.document.write(`<!doctype html><html><head><title>${esc(x.numero)}</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
-  <style>body{font-family:'DM Sans',sans-serif;color:#000;max-width:760px;margin:30px auto;padding:0 20px}h1{font-size:40px;margin:0}table{width:100%;border-collapse:collapse;margin:24px 0}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{font-size:12px;text-transform:uppercase;color:#666}.r{text-align:right}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #C7EF00;padding-bottom:20px}.tot{font-size:22px;font-weight:700}.box{background:#f4f4f4;padding:14px;border-radius:10px;font-size:14px;white-space:pre-wrap}@media print{button{display:none}}</style></head><body>
+  w.document.write(`<!doctype html><html><head><title>${esc(x.numero)}</title><link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>body{font-family:'Albert Sans',sans-serif;color:#000;max-width:760px;margin:30px auto;padding:0 20px}h1{font-size:40px;margin:0}table{width:100%;border-collapse:collapse;margin:24px 0}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{font-size:12px;text-transform:uppercase;color:#666}.r{text-align:right}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #C7EF00;padding-bottom:20px}.tot{font-size:22px;font-weight:700}.box{background:#f4f4f4;padding:14px;border-radius:10px;font-size:14px;white-space:pre-wrap}@media print{button{display:none}}</style></head><body>
   <div class="top"><div><h1>Factura</h1><p>${esc(x.numero)} · ${fecha(x.fecha)}${x.vence ? " · vence " + fecha(x.vence) : ""}</p></div><div class="r"><b>Januel Design</b><br>${esc(s.email)}<br>+${esc(s.whatsapp)}</div></div>
   <p><b>Para:</b> ${esc(x.cliente)}${x.clienteEmail ? "<br>" + esc(x.clienteEmail) : ""}</p>
   <table><tr><th>Concepto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Importe</th></tr>
@@ -417,11 +417,12 @@ function web() {
       <div class="form-acts"><button class="btn lime">Publicar cambios</button></div></form>`;
   } else if (sub === "precios") {
     const p = CFG.precios;
-    body = `<p class="muted">Precios en USD. "Miami" es para EE. UU. y "LatAm" para Latinoamérica. Se actualizan en la web al guardar.</p>
+    body = `<div class="card form"><label style="flex-direction:row;display:flex;gap:10px;align-items:center;color:#fff"><input type="checkbox" id="verPrecios" ${p.mostrarPrecios ? "checked" : ""}> Mostrar precios en la web (si está apagado, el cliente solo ve el % de descuento y tú recibes el estimado aquí)</label></div>
+      <p class="muted">Precios en USD. Miami = EE. UU. · Caribe (si lo dejas vacío usa el de LatAm) · LatAm = Latinoamérica.</p>
       ${p.pasos.map((paso, pi) => `<h2 class="sec">${esc(paso.kicker)} · ${esc(paso.titulo)}</h2>
-      <div class="tablewrap"><table><thead><tr><th>Servicio</th><th>Descripción</th><th>Miami</th><th>LatAm</th></tr></thead><tbody>
+      <div class="tablewrap"><table><thead><tr><th>Servicio</th><th>Descripción</th><th>Miami</th><th>Caribe</th><th>LatAm</th></tr></thead><tbody>
       ${paso.opciones.map((o, oi) => `<tr><td><input data-p="${pi}" data-o="${oi}" data-k="nombre" value="${esc(o.nombre)}"></td><td><textarea data-p="${pi}" data-o="${oi}" data-k="desc" rows="2">${esc(o.desc)}</textarea></td>
-      <td><input type="number" data-p="${pi}" data-o="${oi}" data-k="usa" value="${o.usa}"></td><td><input type="number" data-p="${pi}" data-o="${oi}" data-k="latam" value="${o.latam}"></td></tr>`).join("")}
+      <td><input type="number" data-p="${pi}" data-o="${oi}" data-k="usa" value="${o.usa}"></td><td><input type="number" data-p="${pi}" data-o="${oi}" data-k="caribe" value="${o.caribe ?? ""}" placeholder="${o.latam}"></td><td><input type="number" data-p="${pi}" data-o="${oi}" data-k="latam" value="${o.latam}"></td></tr>`).join("")}
       </tbody></table></div>`).join("")}
       <h2 class="sec">Descuentos por combo y anticipo</h2>
       <div class="card form"><div class="row">${p.descuentos.map((d, i) => `<label>${d.areas} áreas → % descuento<input type="number" data-d="${i}" value="${d.pct}"></label>`).join("")}</div>
@@ -613,7 +614,8 @@ const JD = window.JD = {
   // Web
   guardarPrecios() {
     const p = JSON.parse(JSON.stringify(CFG.precios));
-    $$("[data-p]").forEach((el) => { const o = p.pasos[el.dataset.p].opciones[el.dataset.o]; o[el.dataset.k] = el.type === "number" ? +el.value || 0 : el.value; });
+    $$("[data-p]").forEach((el) => { const o = p.pasos[el.dataset.p].opciones[el.dataset.o]; if (el.dataset.k === "caribe" && el.value === "") { delete o.caribe; return; } o[el.dataset.k] = el.type === "number" ? +el.value || 0 : el.value; });
+    p.mostrarPrecios = $("#verPrecios").checked;
     $$("[data-d]").forEach((el) => (p.descuentos[el.dataset.d].pct = +el.value || 0));
     p.anticipoPct = +$("#anticipo").value || 50;
     seguro(() => setCfg("precios", p), "Precios publicados ✓");

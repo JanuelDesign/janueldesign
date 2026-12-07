@@ -1,4 +1,5 @@
 /* ═══ Januel Design · v2 · mobile-first ═══ */
+/* Títulos en Outfit, texto en Albert Sans (igual que CORE / Private Labels) */
 :root {
   --bg: #000;
   --fg: #fff;
@@ -12,12 +13,14 @@
   --dock-h: 68px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --ease: cubic-bezier(.2, .8, .2, 1);
+  --display: "Outfit", ui-sans-serif, system-ui, sans-serif;  /* tipografía de CORE */
+  --body: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
-  font-family: "DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--body);
   font-size: 16px; line-height: 1.5; overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -48,16 +51,17 @@ main { position: relative; z-index: 2; padding-bottom: calc(var(--dock-h) + var(
 @keyframes viewIn { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* Tipografía */
+.h1, .h2, .hero-title, .step-title, h3, h4, .marquee-track, .res b, .about-stats b, .wiz-total b, .split b, .brand, .btn-lime, .btn-ghost { font-family: var(--display); }
 .kicker { color: var(--lime); font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 14px; }
 .kicker.center { text-align: center; }
-.h1 { font-size: clamp(36px, 8vw, 84px); line-height: .98; letter-spacing: -.035em; font-weight: 700; margin: 0 0 18px; }
-.h2 { font-size: clamp(30px, 6.5vw, 64px); line-height: 1; letter-spacing: -.03em; font-weight: 700; margin: 0 0 28px; max-width: 16ch; }
+.h1 { font-size: clamp(36px, 8vw, 84px); line-height: .98; letter-spacing: -.025em; font-weight: 700; margin: 0 0 18px; }
+.h2 { font-size: clamp(30px, 6.5vw, 64px); line-height: 1; letter-spacing: -.02em; font-weight: 700; margin: 0 0 28px; max-width: 16ch; }
 .lead { color: #d8d8d8; font-size: clamp(17px, 2.2vw, 20px); max-width: 60ch; }
 .muted { color: var(--gray); }
 
 /* Hero */
 .hero { padding: clamp(30px, 10vh, 120px) var(--pad) 40px; max-width: 1280px; margin: 0 auto; }
-.hero-title { font-size: clamp(44px, 9.5vw, 122px); line-height: .92; letter-spacing: -.05em; font-weight: 700; margin: 0 0 24px; }
+.hero-title { font-size: clamp(44px, 9.5vw, 122px); line-height: .92; letter-spacing: -.035em; font-weight: 700; margin: 0 0 24px; }
 .hero-title .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; }
 .hero-title .w > span { display: inline-block; transform: translateY(105%); animation: rise .9s var(--ease) forwards; }
 .hero-title .w:last-child > span { color: var(--lime); }
@@ -108,7 +112,7 @@ main { position: relative; z-index: 2; padding-bottom: calc(var(--dock-h) + var(
 
 .results { display: grid; gap: 14px; }
 .res { border-top: 1px solid var(--line); padding: 22px 0; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; }
-.res b { font-size: clamp(64px, 14vw, 130px); line-height: .9; letter-spacing: -.05em; color: var(--lime); }
+.res b { font-size: clamp(64px, 14vw, 130px); line-height: .9; letter-spacing: -.035em; color: var(--lime); }
 .res b::before { content: "+"; }
 .res:nth-child(2) b::before { content: "-"; }
 .res span { font-size: 20px; font-weight: 600; }
@@ -214,7 +218,7 @@ body.in-wiz .top { display: none; }
 @keyframes stepIn { from { opacity: 0; transform: translateX(40px); } }
 @keyframes stepInBack { from { opacity: 0; transform: translateX(-40px); } }
 @keyframes stepOut { to { opacity: 0; transform: translateX(-30px); } }
-.step-title { font-size: clamp(32px, 7vw, 62px); line-height: 1; letter-spacing: -.035em; margin: 0 0 12px; font-weight: 700; }
+.step-title { font-size: clamp(32px, 7vw, 62px); line-height: 1.02; letter-spacing: -.025em; margin: 0 0 12px; font-weight: 700; }
 .step-sub { color: #bdbdbd; margin: 0 0 26px; font-size: 17px; max-width: 56ch; }
 
 .opts { display: grid; gap: 12px; }
@@ -235,6 +239,7 @@ body.in-wiz .top { display: none; }
 .opt .badge { position: absolute; top: -10px; left: 18px; background: #fff; color: #000; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
 
 .region { display: grid; gap: 12px; }
+@media (min-width: 900px) { .region { grid-template-columns: repeat(3, 1fr) !important; } }
 .region .opt { grid-template-columns: auto 1fr; align-items: center; }
 .region .flag { font-size: 32px; grid-row: span 2; }
 .region p { grid-column: 2; }
@@ -252,6 +257,7 @@ body.in-wiz .top { display: none; }
 .sum-row { display: flex; justify-content: space-between; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .sum-row:last-child { border-bottom: 0; }
 .sum-row small { display: block; color: var(--gray); font-size: 12px; }
+.sum-row .ok { color: var(--lime); font-weight: 800; }
 .sum-row.disc { color: var(--lime); font-weight: 600; }
 .sum-row.tot { background: var(--card2); font-size: 20px; font-weight: 700; }
 .sum-row.tot b { color: var(--lime); }
